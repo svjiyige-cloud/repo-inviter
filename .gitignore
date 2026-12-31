@@ -1,0 +1,15 @@
+node_modules/
+.next/
+.vercel/
+.env*
+!.env.example
+*.pem
+*.key
+*.p12
+*.log
+*.db
+*.sqlite*
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+coverage/

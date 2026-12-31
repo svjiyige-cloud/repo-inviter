@@ -1,0 +1,27 @@
+@import "tailwindcss";
+:root {
+  color-scheme: light dark;
+  --danger: #c5323d;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --danger: #ff9199;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --danger: #ff9199;
+  }
+}
+body {
+  font-family: ui-sans-serif, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button:not(:disabled) {
+  cursor: pointer;
+}
+::selection {
+  background: #668df947;
+}
