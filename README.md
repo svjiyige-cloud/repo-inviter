@@ -4,7 +4,7 @@
 
 Create short-lived invite links for private GitHub repositories. Choose the repository, access level, expiry and number of guests. Each guest opens the link and signs in with their own GitHub account. The included GitHub App bot sends the invitation and attempts to accept it with the guest’s authorization.
 
-The [hosted service](https://repo-inviter-cloud.vercel.app/team) is open to anyone with a GitHub account. Sign in, install the GitHub App on selected repositories and choose a private repository you administer. Each person sees their own invites and activity. The interface supports English and Chinese, follows the browser’s language by default, and remembers a manual selection.
+The [hosted service](https://github-inviter.com/) is open to anyone with a GitHub account. Sign in, install the GitHub App on selected repositories and choose a private repository you administer. Each person sees their own invites and activity. The interface supports English and Chinese, follows the browser’s language by default, and remembers a manual selection.
 
 ## Try it locally
 
