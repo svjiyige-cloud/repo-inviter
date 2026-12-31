@@ -3,6 +3,16 @@ import { createHash } from "node:crypto";
 export function preview() {
   return process.env.NODE_ENV === "development" && process.env.TEAM_PREVIEW === "1";
 }
+export function configured() {
+  if (preview()) return true;
+  try {
+    config();
+    key();
+    return !!process.env.TEAM_DATABASE_URL;
+  } catch {
+    return false;
+  }
+}
 export function origin() {
   const url = new URL(process.env.TEAM_ORIGIN || "https://disabled.invalid");
   if (preview() ? url.hostname !== "localhost" : !process.env.TEAM_ORIGIN || url.protocol !== "https:")

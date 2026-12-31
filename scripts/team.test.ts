@@ -169,3 +169,34 @@ test("GitHub requests pin identity, preserve existing collaborators, and use the
     "PATCH Bearer local 84",
   ]);
 });
+
+test("incomplete production setup keeps sign-in disabled", async (t) => {
+  const { configured } = await import("../src/lib/team/settings");
+  const before = process.env;
+  t.after(() => {
+    process.env = before;
+  });
+  process.env = {
+    ...before,
+    NODE_ENV: "production",
+    TEAM_PREVIEW: "1",
+    TEAM_ORIGIN: "https://invites.example.com",
+    TEAM_SESSION_SECRET: "x".repeat(32),
+    TEAM_APP_ID: "42",
+    TEAM_APP_SLUG: "example",
+    TEAM_CLIENT_ID: "example",
+    TEAM_CLIENT_SECRET: "example",
+    TEAM_PRIVATE_KEY: "example",
+    TEAM_DATABASE_URL: "example",
+  };
+  assert(configured());
+  for (const key of [
+    "TEAM_ORIGIN", "TEAM_SESSION_SECRET", "TEAM_APP_ID", "TEAM_APP_SLUG",
+    "TEAM_CLIENT_ID", "TEAM_CLIENT_SECRET", "TEAM_PRIVATE_KEY", "TEAM_DATABASE_URL",
+  ]) {
+    const value = process.env[key];
+    delete process.env[key];
+    assert(!configured(), key);
+    process.env[key] = value;
+  }
+});

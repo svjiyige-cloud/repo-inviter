@@ -4,6 +4,7 @@
   "preview": "本地预览",
   "team": "团队版",
   "login": {
+    "setup": "团队正在配置 GitHub App，暂时无法登录。",
     "title": "GitHub 私仓邀请",
     "intro": "选择你管理的私有仓库，生成限时邀请链接。",
     "guest": "收件人可用自己的 GitHub 账号加入。",

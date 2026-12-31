@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { load, tokenPattern } from "@/lib/team/session";
 import { database } from "@/lib/team/store";
-import { allowed, preview } from "@/lib/team/settings";
+import { allowed, configured, preview } from "@/lib/team/settings";
 import { state, type Claim } from "@/lib/team/model";
 import { Notify } from "../notify";
 import { Artwork, Icon } from "../../art";
@@ -11,7 +11,7 @@ export default async function Join({ params, searchParams }: PageProps<"/team/jo
   const t = await getTranslations("team");
   const { token } = await params;
   const { error } = await searchParams;
-  const row = tokenPattern.test(token) ? await (await database()).read(token) : null;
+  const row = configured() && tokenPattern.test(token) ? await (await database()).read(token) : null;
   const receipt = await load<Receipt>("ri_result");
   const link = row && allowed(row.creator) ? row.link : null;
   const result = receipt?.token === token && !error ? receipt.status : null;

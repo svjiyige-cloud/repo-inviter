@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { authenticate, authorizeUrl } from "@/bot/oauth";
 import { claim } from "@/lib/team/claim";
 import { database } from "@/lib/team/store";
-import { preview, origin, allowed } from "@/lib/team/settings";
+import { preview, origin, allowed, configured } from "@/lib/team/settings";
 import { load, save, tokenPattern, validHost, validPost } from "@/lib/team/session";
 
 type Flow = { nonce: string; invite: string };
@@ -20,6 +20,7 @@ export async function POST(req: Request) {
     jar.delete("ri_result");
     return redirect("/team");
   }
+  if (!configured()) return new Response(null, { status: 503 });
   const invite = String(form.get("invite") || "");
   if (invite && !tokenPattern.test(invite)) return reject();
   const nonce = randomBytes(24).toString("base64url");

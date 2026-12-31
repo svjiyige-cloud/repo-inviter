@@ -4,6 +4,7 @@
   "preview": "Local preview",
   "team": "Team",
   "login": {
+    "setup": "Your team is setting up the GitHub App. Sign-in is temporarily unavailable.",
     "title": "Private repo invites",
     "intro": "Create a time-limited link to a private GitHub repository you manage.",
     "guest": "Guests join with their own GitHub accounts.",
