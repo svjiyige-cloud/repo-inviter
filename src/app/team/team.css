@@ -241,6 +241,24 @@
     font-size: 13px;
     font-weight: 560;
   }
+  .installRepo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 43px;
+    padding: 0 13px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 560;
+    color: var(--blue);
+    background: var(--tint);
+  }
+  .installRepo svg:last-child {
+    margin-left: auto;
+  }
+  .installRepo:hover {
+    background: color-mix(in srgb, var(--blue) 10%, var(--tint));
+  }
   .textBtn {
     font-size: 12px;
     color: var(--blue);

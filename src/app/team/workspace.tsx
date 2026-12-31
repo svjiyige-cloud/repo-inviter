@@ -177,6 +177,7 @@ function Create({
     if (!choice && repo) queueMicrotask(() => choose(repo.id));
   }, [choice, repo]);
   const access = repo?.personal ? "push" : grant;
+  const needsInstall = !!install && repos?.length === 0;
   return (
     <section className="panel composer">
       <h2>
@@ -185,22 +186,30 @@ function Create({
       </h2>
       <div className="field">
         <label htmlFor="repository">{t("repository")}</label>
-        {install && (
+        {install && !needsInstall && (
           <a className="textBtn" href={install} target="_blank" rel="noreferrer">
             {t("manage")}
             <Icon name="external" size={14} />
           </a>
         )}
       </div>
-      <RepoPicker
-        repos={repos}
-        repo={repo}
-        onChange={(id) => {
-          choose(id);
-          setGrant("pull");
-        }}
-      />
-      {repos && !repos.length && <p className="hint">{t("setup")}</p>}
+      {needsInstall ? (
+        <a className="installRepo" href={install} target="_blank" rel="noreferrer">
+          <Icon name="repo" />
+          {t("install")}
+          <Icon name="external" size={16} />
+        </a>
+      ) : (
+        <RepoPicker
+          repos={repos}
+          repo={repo}
+          onChange={(id) => {
+            choose(id);
+            setGrant("pull");
+          }}
+        />
+      )}
+      {needsInstall && <p className="hint">{t("setup")}</p>}
       <div className="field">{t("access")}</div>
       <div className="segments">
         {(["pull", "push"] as const).map((p) => (

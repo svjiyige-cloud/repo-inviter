@@ -11,7 +11,7 @@ The bot is included in the server. Each self-hosted instance uses its own GitHub
 3. Disable webhooks. Set repository **Administration** to **Read and write** and **Metadata** to **Read-only**. No source content permission is required.
 4. Choose who can install the app. Keep installation limited to your own account when possible. If other accounts must install it, review the app’s visibility and who can approve installations.
 5. Generate the client secret and a private key. Configure the server using the [environment variable table](../../README.md#run-a-team-instance). Never commit credentials. Install your app on selected repositories.
-6. Add the numeric user IDs of senders to `TEAM_MEMBER_IDS`. Sign in and verify that the picker contains only private repositories you administer.
+6. For a public service, make the GitHub App public and set `TEAM_ACCESS=public`. For team mode, list the numeric sender IDs in `TEAM_MEMBER_IDS`. Sign in and verify that the picker contains only private repositories you administer.
 
 ## 注册与安装
 
@@ -19,7 +19,7 @@ The bot is included in the server. Each self-hosted instance uses its own GitHub
 2. 授权回调地址填 `<TEAM_ORIGIN>/team/auth`，安装后跳转地址填 `<TEAM_ORIGIN>/team`。关闭安装时自动请求用户授权，由工作台发起授权。
 3. 关闭 Webhook。仓库权限仅需 Administration 读写和 Metadata 只读。按需限制安装范围。
 4. 生成客户端密钥和应用私钥，按[配置表](../../README.md#run-a-team-instance)设置服务器环境变量。只在所选仓库安装应用，切勿提交密钥。
-5. 在 `TEAM_MEMBER_IDS` 中填入发起人的 GitHub 数字用户 ID。登录后确认只能选择自己有管理权限的私仓。
+5. 公开服务需将 GitHub App 设为公开并设置 `TEAM_ACCESS=public`。团队模式则在 `TEAM_MEMBER_IDS` 中填入发起人的 GitHub 数字用户 ID。登录后确认只能选择自己有管理权限的私仓。
 
 ## Source map
 

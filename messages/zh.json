@@ -12,6 +12,7 @@
     "demo": "使用演示账号体验",
     "authorize": "使用 GitHub 授权",
     "local": "仅使用本地数据，不会修改 GitHub 仓库",
+    "public": "首次使用时，选择要授权给 GitHub App 的私仓。",
     "members": "仅限团队成员使用 · 首次使用需安装 GitHub App"
   },
   "authError": "授权未完成，请重试",
@@ -22,6 +23,7 @@
   "reauthorize": "重新授权",
   "new": "新建邀请",
   "repository": "私有仓库",
+  "install": "在 GitHub 选择仓库",
   "manage": "管理授权",
   "loadingRepos": "正在读取仓库…",
   "chooseRepo": "请重新选择仓库",
@@ -81,6 +83,7 @@
     "service": "服务暂时不可用，请稍后重试",
     "origin": "来源无效",
     "missing": "找不到该邀请",
+    "rate": "创建请求过于频繁，请稍后再试。",
     "invalid": "请检查邀请设置",
     "permission": "仓库权限已变更，请重新选择",
     "request": "请求未完成，请重试"

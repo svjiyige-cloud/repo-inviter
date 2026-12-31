@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { session } from "@/lib/team/session";
-import { config, configured, preview } from "@/lib/team/settings";
+import { config, configured, preview, publicAccess } from "@/lib/team/settings";
 import { Artwork, Icon } from "./art";
 import { Workspace } from "./workspace";
 
@@ -20,7 +20,7 @@ export default async function Team({ searchParams }: PageProps<"/team">) {
             <br />
             {t("login.guest")}
           </p>
-          {error && <p className="warning">{t(error === "denied" ? "login.denied" : "authError")}</p>}
+          {error && <p className="warning">{t(error === "denied" && !publicAccess() ? "login.denied" : "authError")}</p>}
           {configured() ? (
             <>
               <form method="post" action="/team/auth">
@@ -29,7 +29,7 @@ export default async function Team({ searchParams }: PageProps<"/team">) {
                   <Icon name="arrow" />
                 </button>
               </form>
-              <small>{t(demo ? "login.local" : "login.members")}</small>
+              <small>{t(demo ? "login.local" : publicAccess() ? "login.public" : "login.members")}</small>
             </>
           ) : (
             <p role="status">{t("login.setup")}</p>

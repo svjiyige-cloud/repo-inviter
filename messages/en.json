@@ -12,6 +12,7 @@
     "demo": "Try the demo",
     "authorize": "Continue with GitHub",
     "local": "This demo uses local data and won’t change your GitHub repositories.",
+    "public": "On first use, select which private repositories the GitHub App can access.",
     "members": "Team members only. Install the GitHub App on first use."
   },
   "authError": "Authorization didn’t finish. Please try again.",
@@ -22,6 +23,7 @@
   "reauthorize": "Reconnect GitHub",
   "new": "New invite",
   "repository": "Private repository",
+  "install": "Select repositories on GitHub",
   "manage": "Manage access",
   "loadingRepos": "Loading repositories…",
   "chooseRepo": "Choose a repository",
@@ -81,6 +83,7 @@
     "service": "The service is unavailable. Try again later.",
     "origin": "Invalid request origin.",
     "missing": "Invite not found.",
+    "rate": "Too many requests. Try again in a minute.",
     "invalid": "Check your invite settings.",
     "permission": "Repository access changed. Choose a repository again.",
     "request": "The request failed. Please try again."

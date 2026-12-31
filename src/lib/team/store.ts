@@ -13,11 +13,33 @@ export const schema = `CREATE TABLE IF NOT EXISTS team_invitations (
   payload TEXT NOT NULL,
   UNIQUE (app, creator, request)
 )`;
+export const rateSchema = `CREATE TABLE IF NOT EXISTS team_issue_windows (
+  app BIGINT NOT NULL,
+  creator BIGINT NOT NULL,
+  bucket BIGINT NOT NULL,
+  attempts INTEGER NOT NULL,
+  PRIMARY KEY (app, creator)
+)`;
 type Row = { creator: number | string; version: number; payload: string };
 type Value = number | string;
 export type Query = (sql: string, values: Value[]) => Promise<Row[]>;
 
 export function store(query: Query, app: number) {
+  // One row per sender, shared by all server instances. Never throttle revocation.
+  async function allowCreation(id: number, now = Date.now()) {
+    const rows = await query(
+      `INSERT INTO team_issue_windows (app, creator, bucket, attempts) VALUES ($1, $2, $3, 1)
+       ON CONFLICT (app, creator) DO UPDATE SET
+         bucket = excluded.bucket,
+         attempts = CASE WHEN excluded.bucket > team_issue_windows.bucket THEN 1
+                         ELSE team_issue_windows.attempts + 1 END
+       WHERE excluded.bucket > team_issue_windows.bucket
+          OR (excluded.bucket = team_issue_windows.bucket AND team_issue_windows.attempts < 30)
+       RETURNING creator`,
+      [app, id, Math.floor(now / 60000)],
+    );
+    return rows.length === 1;
+  }
   async function read(token: string) {
     const [row] = await query("SELECT * FROM team_invitations WHERE app=$1 AND token=$2", [app, token]);
     return (
@@ -87,7 +109,7 @@ export function store(query: Query, app: number) {
       return link;
     });
   }
-  return { create, list, read, change, revoke };
+  return { create, list, read, change, revoke, allowCreation };
 }
 
 export type Store = ReturnType<typeof store>;

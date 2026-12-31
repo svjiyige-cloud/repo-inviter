@@ -19,14 +19,14 @@ export function origin() {
     throw new Error("Invalid team origin");
   return url.origin;
 }
+export function publicAccess() {
+  return !preview() && process.env.TEAM_ACCESS === "public";
+}
 export function allowed(id: number) {
-  return (
-    Number.isSafeInteger(id) &&
-    id > 0 &&
-    (preview()
-      ? id === 101
-      : (process.env.TEAM_MEMBER_IDS || "").split(",").some((v) => v.trim() === String(id)))
-  );
+  if (!Number.isSafeInteger(id) || id <= 0) return false;
+  if (preview()) return id === 101;
+  if (publicAccess()) return true;
+  return (process.env.TEAM_MEMBER_IDS || "").split(",").some((v) => v.trim() === String(id));
 }
 export function appId() {
   if (preview()) return 1;

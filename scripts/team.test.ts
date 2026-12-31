@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { memoryStore, sampleRepos } from "../src/lib/team/sandbox";
 import { claim } from "../src/lib/team/claim";
 import { used, validDraft, type Draft } from "../src/lib/team/model";
-import { eligible, inviteWithToken } from "../src/bot/invitations";
+import { eligible, inviteWithToken, repositories } from "../src/bot/invitations";
 import { allowed } from "../src/lib/team/settings";
 
 const draft: Draft = { repository: 1, access: "pull", days: 1, limit: 1, request: randomUUID() };
@@ -16,12 +16,70 @@ async function setup(created = Date.now()) {
   return { db, token };
 }
 
-test("only explicitly listed team ids can issue", () => {
+test("only explicitly listed team ids can issue in team mode", (t) => {
+  const before = process.env;
+  t.after(() => {
+    process.env = before;
+  });
+  process.env = { ...before, TEAM_ACCESS: "team", TEAM_PREVIEW: "0" };
   process.env.TEAM_MEMBER_IDS = "42, 123";
   assert(allowed(42) && allowed(123) && !allowed(2) && !allowed(0));
   delete process.env.TEAM_MEMBER_IDS;
   assert(!allowed(42));
 });
+test("public senders still need a valid identity and can only manage their own links", async (t) => {
+  const before = process.env;
+  t.after(() => {
+    process.env = before;
+  });
+  process.env = { ...before, TEAM_PREVIEW: "0", TEAM_MEMBER_IDS: "1", TEAM_ACCESS: "public" };
+  assert(allowed(2) && allowed(3));
+  for (const invalid of [0, -1, NaN, 1.5, Number.MAX_SAFE_INTEGER + 1]) assert(!allowed(invalid));
+  const db = memoryStore();
+  const a = await db.create(2, "two", sampleRepos[0], draft);
+  const b = await db.create(3, "three", sampleRepos[1], draft);
+  assert.deepEqual(await db.list(2), [a]);
+  assert.deepEqual(await db.list(3), [b]);
+  assert.equal(await db.revoke(3, a.token), undefined);
+  assert.equal(await claim(db, a.token, actor(4), async () => "joined"), "joined");
+  process.env.TEAM_ACCESS = "invalid";
+  assert(!allowed(2));
+  assert.equal(await claim(db, b.token, actor(4), async () => assert.fail()), "closed");
+});
+
+test("public repository picker uses the sender's own authorized admin installations", async (t) => {
+  const before = process.env;
+  t.after(() => {
+    process.env = before;
+  });
+  process.env = { ...before, TEAM_ACCESS: "public", TEAM_PREVIEW: "0" };
+  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+    const user = (init.headers as Record<string, string>).Authorization;
+    if (url.includes("/user/installations?"))
+      return Response.json({ installations: user === "Bearer two" ? [] :
+        [{ id: 80, permissions: { administration: "write" } },
+         { id: 81, permissions: { administration: "read" } },
+         { id: 82, suspended_at: "yesterday", permissions: { administration: "write" } }] });
+    assert.equal(user, "Bearer one");
+    assert(url.includes("/user/installations/80/repositories?"));
+    const repo = { id: 9, full_name: "org/code", private: true, owner: { type: "Organization" } };
+    return Response.json({ repositories: [
+      { ...repo, permissions: { admin: true } },
+      { ...repo, id: 10, full_name: "org/other", permissions: { admin: false } },
+    ] });
+  });
+  assert.deepEqual(await repositories("one"), [{ id: 9, full: "org/code", personal: false, installation: 80 }]);
+  assert.deepEqual(await repositories("two"), []);
+});
+
+test("public issue throttling is per sender and resets next minute", async () => {
+  const db = memoryStore();
+  for (let i = 0; i < 30; i++) assert(await db.allowCreation(42, 100));
+  assert(!(await db.allowCreation(42, 59000)));
+  assert(await db.allowCreation(43, 59000));
+  assert(await db.allowCreation(42, 60000));
+});
+
 test("no public, archived, disabled or non-admin repos", () => {
   const r = {
     id: 1,

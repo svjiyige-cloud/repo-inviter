@@ -1,3 +1,4 @@
+import { publicAccess } from "@/lib/team/settings";
 import { database } from "@/lib/team/store";
 import { GithubApiError, repositories } from "@/bot/invitations";
 import { session, tokenPattern, validPost } from "@/lib/team/session";
@@ -42,6 +43,7 @@ export async function POST(req: Request) {
       return link ? reply({ link }) : reply({ error: "missing" }, 404);
     }
     if (body?.action !== "create" || !validDraft(body)) return reply({ error: "invalid" }, 400);
+    if (publicAccess() && !(await db.allowCreation(user.id))) return reply({ error: "rate" }, 429);
     const repo = (await repositories(user.token)).find((r) => r.id === body.repository);
     if (!repo || (repo.personal && body.access !== "push")) return reply({ error: "permission" }, 403);
     return reply({ link: await db.create(user.id, user.login, repo, body) });

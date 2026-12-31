@@ -1,6 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
-import { schema, store, type Query, type Store } from "./store";
+import { schema, rateSchema, store, type Query, type Store } from "./store";
 import { preview } from "./settings";
 import type { Repo } from "./model";
 
@@ -15,6 +15,7 @@ export const sampleRepos: Repo[] = [
 export function memoryStore() {
   const db = new DatabaseSync(":memory:");
   db.exec(schema);
+  db.exec(rateSchema);
   const query: Query = async (text, args) => {
     const values: (string | number)[] = [];
     const sql = text.replace(/\$(\d+)/g, (_, n) => {

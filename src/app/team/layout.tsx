@@ -4,7 +4,7 @@ import { isLocale } from "@/i18n/locale";
 import { Language } from "./language";
 import { notFound } from "next/navigation";
 import { validHost } from "@/lib/team/session";
-import { preview } from "@/lib/team/settings";
+import { preview, publicAccess } from "@/lib/team/settings";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { Icon } from "./art";
 import "./team.css";
@@ -23,7 +23,9 @@ export default async function Layout({ children }: { children: React.ReactNode }
             </b>
             Repo Inviter
           </a>
-          <span className="internal">{t(preview() ? "preview" : "team")}</span>
+          {!publicAccess() && (
+            <span className="internal">{t(preview() ? "preview" : "team")}</span>
+          )}
           <Language preference={isLocale(preference) ? preference : "auto"} />
           <ThemeSwitcher className="switch" />
         </div>

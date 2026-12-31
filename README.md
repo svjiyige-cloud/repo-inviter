@@ -4,7 +4,7 @@
 
 Create short-lived invite links for private GitHub repositories. Choose the repository, access level, expiry and number of guests. Each guest opens the link and signs in with their own GitHub account. The included GitHub App bot sends the invitation and attempts to accept it with the guest’s authorization.
 
-Only allowlisted GitHub users can create links. Each person sees their own invites and activity. The interface supports English and Chinese, follows the browser’s language by default, and remembers a manual selection.
+The [hosted service](https://repo-inviter-cloud.vercel.app/team) is open to anyone with a GitHub account. Sign in, install the GitHub App on selected repositories and choose a private repository you administer. Each person sees their own invites and activity. The interface supports English and Chinese, follows the browser’s language by default, and remembers a manual selection.
 
 ## Try it locally
 
@@ -31,7 +31,7 @@ pnpm build
 pnpm start
 ```
 
-Serve the application over HTTPS behind a proxy that preserves the original Host header. Open `/team` and sign in. Keep access to the sender dashboard restricted to your team. Use a test repository to check your organization’s invitation policies before sharing real links.
+Serve the application over HTTPS behind a proxy that preserves the original Host header. Open `/team` and sign in. Choose the sender policy below. Re-run `pnpm db:init` when upgrading to add the rate limit table. Use a test repository to check your organization’s invitation policies before sharing real links.
 
 | Variable | Value |
 | --- | --- |
@@ -40,11 +40,13 @@ Serve the application over HTTPS behind a proxy that preserves the original Host
 | `TEAM_CLIENT_ID`, `TEAM_CLIENT_SECRET` | GitHub App user authorization credentials |
 | `TEAM_PRIVATE_KEY` | App signing key in PEM format, with newlines or escaped `\n` |
 | `TEAM_SESSION_SECRET` | Random secret, e.g. the output of `openssl rand -hex 32` |
-| `TEAM_MEMBER_IDS` | Comma-separated numeric GitHub user IDs of allowed senders. Empty denies all senders |
+| `TEAM_ACCESS` | Defaults to `team`. Only `public` lets all authenticated GitHub users create links. Set the GitHub App to public so others can install it. |
+| `TEAM_MEMBER_IDS` | Comma-separated numeric GitHub user IDs for team mode. An empty list denies all senders in team mode. |
 | `TEAM_DATABASE_URL` | Neon Postgres connection string |
 
 ## What a link grants
 
+- Public mode allows 30 create requests per GitHub user per minute. Revoking links is independent of this limit. In either mode the app verifies repository administration rights before issuing invites.
 - **Anyone with the link** can authorize a GitHub account and claim an available spot. Share links privately. The sender allowlist does not restrict guests.
 - Organization repositories default to read access. Personal private repositories grant write access. Invite expiry limits when a link can be claimed. It does not expire a collaborator’s access.
 - Revoking a link blocks new claims. Remove existing collaborators and cancel outstanding GitHub invitations separately on GitHub.
